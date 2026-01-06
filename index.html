@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Traffic Control System - ML-Based Adaptive Signal Management</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="project-tag">🎓 College Project 2026</div>
+            <h1>🚦 Smart Traffic Control System</h1>
+            <p>Machine Learning-Based Adaptive Signal Management Using Real-Time Sensor Data Analysis</p>
+        </div>
+
+        <div class="main-content">
+            <!-- SIMULATION SECTION -->
+            <div class="simulation-section">
+                <div class="control-panel">
+                    <h3>⚙️ Simulation Controls</h3>
+                    <div class="controls">
+                        <button id="startBtn" class="btn btn-start">▶ Start Simulation</button>
+                        <button id="pauseBtn" class="btn btn-pause" disabled>⏸ Pause</button>
+                        <button id="resetBtn" class="btn btn-reset">🔄 Reset System</button>
+                    </div>
+                    <div class="status-bar">
+                        <span class="status-indicator status-stopped" id="statusIndicator"></span>
+                        <span class="status-text" id="statusText">SYSTEM STOPPED</span>
+                        <span style="margin-left: auto; font-size: 13px; color: #6b7280;">
+                            Simulation Tick: <strong id="tickDisplay">0</strong>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="intersection-container" id="intersection">
+                    <!-- Roads -->
+                    <div class="road-horizontal"></div>
+                    <div class="road-vertical"></div>
+                    <div class="lane-marking-h"></div>
+                    <div class="lane-marking-v"></div>
+                    <div class="intersection-center"></div>
+
+                    <!-- Traffic Signals -->
+                    <div class="traffic-signal signal-north" id="signal-north">
+                        <div class="signal-light red"></div>
+                        <div class="signal-light"></div>
+                        <div class="signal-light"></div>
+                    </div>
+                    <div class="traffic-signal signal-south" id="signal-south">
+                        <div class="signal-light red"></div>
+                        <div class="signal-light"></div>
+                        <div class="signal-light"></div>
+                    </div>
+                    <div class="traffic-signal signal-east" id="signal-east">
+                        <div class="signal-light red"></div>
+                        <div class="signal-light"></div>
+                        <div class="signal-light"></div>
+                    </div>
+                    <div class="traffic-signal signal-west" id="signal-west">
+                        <div class="signal-light red"></div>
+                        <div class="signal-light"></div>
+                        <div class="signal-light"></div>
+                    </div>
+
+                    <!-- Direction Labels -->
+                    <div class="direction-label label-north">NORTH ↑</div>
+                    <div class="direction-label label-south">SOUTH ↓</div>
+                    <div class="direction-label label-east">EAST →</div>
+                    <div class="direction-label label-west">WEST ←</div>
+                </div>
+            </div>
+
+            <!-- METRICS PANEL -->
+            <div class="metrics-panel">
+                <div class="ml-decision-box">
+                    <h3>🤖 ML Controller Decision Engine</h3>
+                    <div class="ml-decision-text" id="mlDecision">
+                        System initialized. Start simulation to begin adaptive traffic control...
+                    </div>
+                </div>
+
+                <div class="metrics-section">
+                    <h3>📊 Live Traffic Metrics by Direction</h3>
+                    <div class="direction-grid">
+                        <div class="direction-card">
+                            <h4>⬆ NORTH</h4>
+                            <div class="stat">
+                                <span class="stat-label">Sensor Reading:</span>
+                                <span class="stat-value" id="north-sensor">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Queue Length:</span>
+                                <span class="stat-value" id="north-queue">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Vehicles Passed:</span>
+                                <span class="stat-value" id="north-passed">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Avg Wait Time:</span>
+                                <span class="stat-value" id="north-wait">0s</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Priority Score:</span>
+                                <span class="stat-value" id="north-priority">0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="direction-card">
+                            <h4>⬇ SOUTH</h4>
+                            <div class="stat">
+                                <span class="stat-label">Sensor Reading:</span>
+                                <span class="stat-value" id="south-sensor">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Queue Length:</span>
+                                <span class="stat-value" id="south-queue">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Vehicles Passed:</span>
+                                <span class="stat-value" id="south-passed">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Avg Wait Time:</span>
+                                <span class="stat-value" id="south-wait">0s</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Priority Score:</span>
+                                <span class="stat-value" id="south-priority">0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="direction-card">
+                            <h4>➡ EAST</h4>
+                            <div class="stat">
+                                <span class="stat-label">Sensor Reading:</span>
+                                <span class="stat-value" id="east-sensor">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Queue Length:</span>
+                                <span class="stat-value" id="east-queue">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Vehicles Passed:</span>
+                                <span class="stat-value" id="east-passed">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Avg Wait Time:</span>
+                                <span class="stat-value" id="east-wait">0s</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Priority Score:</span>
+                                <span class="stat-value" id="east-priority">0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="direction-card">
+                            <h4>⬅ WEST</h4>
+                            <div class="stat">
+                                <span class="stat-label">Sensor Reading:</span>
+                                <span class="stat-value" id="west-sensor">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Queue Length:</span>
+                                <span class="stat-value" id="west-queue">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Vehicles Passed:</span>
+                                <span class="stat-value" id="west-passed">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Avg Wait Time:</span>
+                                <span class="stat-value" id="west-wait">0s</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Priority Score:</span>
+                                <span class="stat-value" id="west-priority">0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metrics-section">
+                    <h3>⚡ System Performance Metrics</h3>
+                    <div class="metric-row">
+                        <span class="metric-label">Total Signal Cycles:</span>
+                        <span class="metric-value" id="cycleCount">0</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Total Vehicles Processed:</span>
+                        <span class="metric-value" id="totalPassed">0</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Overall System Efficiency:</span>
+                        <span class="metric-value" id="efficiency">100%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Average Queue Length:</span>
+                        <span class="metric-value" id="avgQueue">0.0</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Currently Active Direction:</span>
+                        <span class="metric-value" id="activeDirection">NONE</span>
+                    </div>
+                    <div class="highlight-metric">
+                        Fairness Index: <span id="fairnessIndex">1.00</span>
+                    </div>
+                </div>
+
+                <div class="metrics-section">
+                    <h3>🧠 ML Algorithm Configuration</h3>
+                    <div class="metric-row">
+                        <span class="metric-label">Control Strategy:</span>
+                        <span class="metric-value">Adaptive Priority-Based</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Prediction Model:</span>
+                        <span class="metric-value">Demand Forecasting</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Learning Mode:</span>
+                        <span class="metric-value">Real-Time Dynamic</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Min Green Time:</span>
+                        <span class="metric-value">3 ticks</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Max Green Time:</span>
+                        <span class="metric-value">10 ticks</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
