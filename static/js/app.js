@@ -533,9 +533,17 @@ function spawnVehicles(direction, count) {
         vehicle.dataset.id = vehicleIdCounter++;
         vehicle.dataset.direction = direction;
         
+        // Create position label
+        const label = document.createElement('div');
+        label.className = 'vehicle-label';
+        vehicle.appendChild(label);
+        
         // Use current queue count for positioning (capped at 3 for visibility)
         const currentQueueSize = Math.min(vehicles[direction].length, 3);
         setVehicleInitialPosition(vehicle, direction, currentQueueSize);
+        
+        // Update label with position
+        updateVehicleLabel(vehicle);
         
         intersection.appendChild(vehicle);
         vehicles[direction].push(vehicle);
@@ -548,32 +556,38 @@ function spawnVehicles(direction, count) {
  * Sets initial spawn position for vehicles with proper queue spacing
  */
 function setVehicleInitialPosition(vehicle, direction, queuePosition) {
-    const vehicleSpacing = 33;  // Space between vehicles
-    
-    // Road layout: 900px container, roads 185px wide centered at 450px
-    // Road edges: 357.5px to 542.5px
-    // Lane positions: 405px (right lane), 495px (left lane)
-    const rightLane = 405;
-    const leftLane = 495;
-    const laneOffset = (Math.random() * 6 - 3);  // Small random offset
+    // All vehicles spawn at the exact edge position - no queue offset
+    // They will naturally queue as they move and stop at the stop line
     
     switch(direction) {
         case 'north':
-            vehicle.style.left = `${rightLane + laneOffset}px`;
-            vehicle.style.top = `${-60 - (queuePosition * vehicleSpacing)}px`;
+            vehicle.style.left = '405px';  // Fixed X=405
+            vehicle.style.top = '0px';     // Spawn at Y=0
             break;
         case 'south':
-            vehicle.style.left = `${leftLane + laneOffset}px`;
-            vehicle.style.top = `${960 + (queuePosition * vehicleSpacing)}px`;
+            vehicle.style.left = '500px';  // Fixed X=500
+            vehicle.style.top = '820px';   // Spawn at Y=820
             break;
         case 'east':
-            vehicle.style.left = `${960 + (queuePosition * vehicleSpacing)}px`;
-            vehicle.style.top = `${rightLane + laneOffset}px`;
+            vehicle.style.left = '820px';  // Spawn at X=820
+            vehicle.style.top = '405px';   // Fixed Y=405
             break;
         case 'west':
-            vehicle.style.left = `${-60 - (queuePosition * vehicleSpacing)}px`;
-            vehicle.style.top = `${leftLane + laneOffset}px`;
+            vehicle.style.left = '0px';    // Spawn at X=0
+            vehicle.style.top = '500px';   // Fixed Y=500
             break;
+    }
+}
+
+/**
+ * Updates vehicle position label
+ */
+function updateVehicleLabel(vehicle) {
+    const label = vehicle.querySelector('.vehicle-label');
+    if (label) {
+        const x = parseInt(vehicle.style.left) || 0;
+        const y = parseInt(vehicle.style.top) || 0;
+        label.textContent = `(${x}, ${y})`;
     }
 }
 
@@ -584,6 +598,7 @@ function animateVehicles() {
     DIRECTIONS.forEach(direction => {
         vehicles[direction].forEach(vehicle => {
             moveVehicle(vehicle, direction);
+            updateVehicleLabel(vehicle);
         });
     });
 }
@@ -597,31 +612,34 @@ function moveVehicle(vehicle, direction) {
     
     let currentPos;
     
-    // Stop positions for 900px container: center at 450px, intersection 145px wide
-    // Stop line at ~375px and ~525px
+    // Stop positions:
+    // North: stop at Y=310
+    // South: stop at Y=520
+    // East: stop at X=520
+    // West: stop at X=310
     
     switch(direction) {
         case 'north':
             currentPos = parseInt(vehicle.style.top);
-            if (currentState === SIGNAL_STATES.GREEN || currentPos < 375) {
+            if (currentState === SIGNAL_STATES.GREEN || currentPos < 310) {
                 vehicle.style.top = `${currentPos + speed}px`;
             }
             break;
         case 'south':
             currentPos = parseInt(vehicle.style.top);
-            if (currentState === SIGNAL_STATES.GREEN || currentPos > 525) {
+            if (currentState === SIGNAL_STATES.GREEN || currentPos > 520) {
                 vehicle.style.top = `${currentPos - speed}px`;
             }
             break;
         case 'east':
             currentPos = parseInt(vehicle.style.left);
-            if (currentState === SIGNAL_STATES.GREEN || currentPos > 525) {
+            if (currentState === SIGNAL_STATES.GREEN || currentPos > 520) {
                 vehicle.style.left = `${currentPos - speed}px`;
             }
             break;
         case 'west':
             currentPos = parseInt(vehicle.style.left);
-            if (currentState === SIGNAL_STATES.GREEN || currentPos < 375) {
+            if (currentState === SIGNAL_STATES.GREEN || currentPos < 310) {
                 vehicle.style.left = `${currentPos + speed}px`;
             }
             break;
@@ -645,11 +663,33 @@ function hasVehiclePassedIntersection(vehicle, direction) {
         ? parseInt(vehicle.style.top)
         : parseInt(vehicle.style.left);
     
+    // Vehicles disappear after fully passing through the intersection
+    let shouldDisappear = false;
     switch(direction) {
-        case 'north': return pos > 960;
-        case 'south': return pos < -60;
-        case 'east': return pos < -60;
-        case 'west': return pos > 960;
+        case 'north': 
+            shouldDisappear = pos >= 900;  // Exit at bottom edge
+            if (shouldDisappear) {
+                console.log(`🚗 NORTH car disappearing at Y=${pos} (passed through intersection)`);
+            }
+            return shouldDisappear;
+        case 'south': 
+            shouldDisappear = pos <= 0;  // Exit at top edge
+            if (shouldDisappear) {
+                console.log(`🚗 SOUTH car disappearing at Y=${pos} (passed through intersection)`);
+            }
+            return shouldDisappear;
+        case 'east': 
+            shouldDisappear = pos <= 0;  // Exit at left edge
+            if (shouldDisappear) {
+                console.log(`🚗 EAST car disappearing at X=${pos} (passed through intersection)`);
+            }
+            return shouldDisappear;
+        case 'west': 
+            shouldDisappear = pos >= 900;  // Exit at right edge
+            if (shouldDisappear) {
+                console.log(`🚗 WEST car disappearing at X=${pos} (passed through intersection)`);
+            }
+            return shouldDisappear;
     }
     return false;
 }
@@ -903,6 +943,21 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('startBtn').addEventListener('click', startSimulation);
     document.getElementById('pauseBtn').addEventListener('click', togglePause);
     document.getElementById('resetBtn').addEventListener('click', resetSimulation);
+
+    // Mouse coordinate tracker
+    const intersection = document.getElementById('intersection');
+    const mouseCoords = document.getElementById('mouseCoords');
+    
+    intersection.addEventListener('mousemove', function(e) {
+        const rect = intersection.getBoundingClientRect();
+        const x = Math.round(e.clientX - rect.left);
+        const y = Math.round(e.clientY - rect.top);
+        mouseCoords.textContent = `X: ${x}px, Y: ${y}px | Center: (450, 450)`;
+    });
+    
+    intersection.addEventListener('mouseleave', function() {
+        mouseCoords.textContent = 'Move mouse over intersection';
+    });
 
     // Initialize all signals to red on page load
     DIRECTIONS.forEach(dir => {
